@@ -1,0 +1,13 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: route-external-global-http
+  namespace: default
+spec:
+  parentRefs:
+  - kind: Gateway
+    name: mygateway1-global
+  rules:
+  - backendRefs:
+    - name: mygateway1-nginx-nginx # Service created by NGINX
+      port: 80

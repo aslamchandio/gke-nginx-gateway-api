@@ -1,0 +1,13 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: route-nginx-http
+  namespace: default
+spec:
+  parentRefs:
+  - kind: Gateway
+    name: mygateway1-nginx
+  rules:
+  - backendRefs:
+    - name: myapp3-service
+      port: 80

@@ -1,0 +1,9 @@
+apiVersion: gateway.nginx.org/v1alpha2
+kind: NginxProxy
+metadata:
+  name: nginx-internal
+  namespace: default
+spec:
+  kubernetes:
+    service:
+      type: ClusterIP

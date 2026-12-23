@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  #Dictionary
+  name: myapp3-deployment
+  namespace: default
+spec:
+  # Dictionary
+  replicas: 4
+  selector:
+    matchLabels:
+      app: myapp3
+  template:
+    metadata:
+      # Dictionary
+      name: myapp3-pod
+      labels:
+        # Dictionary
+        app: myapp3 # Key value pairs
+    spec:
+      containers:
+      # List
+      - name: myapp3-container
+        image: aslam24/nginx-prodapp-image:da6dc90
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            memory: "20Mi" # 128 MebiByte is equal to 135 Megabyte (MB)
+            cpu: "20m" # `m` means milliCPU
+          limits:
+            memory: "30Mi"
+            cpu: "30m" # 1000m is equal to 1 VCPU core                                               
