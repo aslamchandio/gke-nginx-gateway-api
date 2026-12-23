@@ -205,34 +205,36 @@ export NGF_VERSION="2.7.2"
 | `NGF_VERSION` | NGINX Gateway Fabric chart version | `2.7.2` |
 | `GW_API_VERSION` | Gateway API version installed by GKE (read from the cluster in [Step 1](#step-1-check-the-gateway-api-version-on-gke)) | `v1.6.0` |
 
-<details>
-<summary><b>🪟 Windows PowerShell equivalent</b></summary>
-
-```powershell
-$env:PROJECT_ID   = "my-gcp-project"
-$env:CLUSTER_NAME = "my-gke-cluster"
-$env:LOCATION     = "us-central1"
-$env:NGF_VERSION  = "2.7.2"
-# In commands, write $env:CLUSTER_NAME instead of "$CLUSTER_NAME"
-```
-
-</details>
-
 ### ☸️ Cluster Access
 
 ```bash
-# Enable the Gateway API on an existing cluster (if it isn't enabled yet)
+# 1. Check whether the Gateway API is already enabled on the cluster
+gcloud container clusters describe "$CLUSTER_NAME" \
+  --location="$LOCATION" \
+  --project="$PROJECT_ID" \
+  --format="value(networkConfig.gatewayApiConfig.channel)"
+```
+
+| Output | Meaning |
+|---|---|
+| `CHANNEL_STANDARD` | ✅ The Gateway API is enabled. Skip the enable step. |
+| *(empty)* or `CHANNEL_DISABLED` | ❌ Not enabled. Run the enable command below. |
+
+```bash
+# 2. Enable the Gateway API (only if Step 1 showed it isn't enabled)
 gcloud container clusters update "$CLUSTER_NAME" \
   --gateway-api=standard \
   --location="$LOCATION" \
   --project="$PROJECT_ID"
+```
 
-# Fetch cluster credentials
+```bash
+# 3. Fetch cluster credentials
 gcloud container clusters get-credentials "$CLUSTER_NAME" \
   --location="$LOCATION" \
   --project="$PROJECT_ID"
 
-# Confirm the GKE-managed GatewayClasses are present
+# 4. Confirm the GKE-managed GatewayClasses are present (e.g. gke-l7-global-external-managed)
 kubectl get gatewayclass
 ```
 
