@@ -208,17 +208,31 @@ export NGF_VERSION="2.7.2"
 ### ☸️ Cluster Access
 
 ```bash
-# 1. Check whether the Gateway API is already enabled on the cluster
+# 1. Check whether the Gateway API is present, along with its prerequisites
+#    (the HTTP Load Balancing add-on and a VPC-native cluster)
 gcloud container clusters describe "$CLUSTER_NAME" \
   --location="$LOCATION" \
   --project="$PROJECT_ID" \
-  --format="value(networkConfig.gatewayApiConfig.channel)"
+  --format="yaml(addonsConfig.httpLoadBalancing, networkConfig.gatewayApiConfig, ipAllocationPolicy.useIpAliases)"
 ```
 
-| Output | Meaning |
-|---|---|
-| `CHANNEL_STANDARD` | ✅ The Gateway API is enabled. Skip the enable step. |
-| *(empty)* or `CHANNEL_DISABLED` | ❌ Not enabled. Run the enable command below. |
+Expected output for a cluster that is ready for the Gateway API:
+
+```yaml
+addonsConfig:
+  httpLoadBalancing: {}
+ipAllocationPolicy:
+  useIpAliases: true
+networkConfig:
+  gatewayApiConfig:
+    channel: CHANNEL_STANDARD
+```
+
+| Field | Ready ✅ | Not ready ❌ |
+|---|---|---|
+| `addonsConfig.httpLoadBalancing` | `{}` (enabled) | `disabled: true`: enable it with `--update-addons=HttpLoadBalancing=ENABLED` |
+| `ipAllocationPolicy.useIpAliases` | `true` (VPC-native) | `false` / missing: the cluster must be VPC-native (recreate it) |
+| `networkConfig.gatewayApiConfig.channel` | `CHANNEL_STANDARD` | missing or `CHANNEL_DISABLED`: run Step 2 below |
 
 ```bash
 # 2. Enable the Gateway API (only if Step 1 showed it isn't enabled)
