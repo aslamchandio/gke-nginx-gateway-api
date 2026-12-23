@@ -406,7 +406,7 @@ kubectl get endpointslices -l kubernetes.io/service-name=myapp3-service
 | `404` from NGINX | No route matches the host/path | Check the HTTPRoute `hostnames` / `matches` |
 | `502` / `503` | No ready endpoints, or pods are being OOMKilled | `kubectl get pods -l app=myapp3`; `kubectl get endpointslices`; review the resource limits |
 | Scenario B: GKE LB returns `502` | Health checks failing against NGINX | Check the backend health in Cloud Console → Load Balancing; allow the health-check ranges `35.191.0.0/16` and `130.211.0.0/22` through the firewall |
-| Scenario B: GKE Gateway stuck | Gateway API not enabled, or cluster isn't VPC-native | `kubectl get gatewayclass`; `gcloud container clusters describe <CLUSTER> --format='value(networkConfig.gatewayApiConfig)'` |
+| Scenario B: GKE Gateway stuck | Gateway API not enabled, or cluster isn't VPC-native | `kubectl get gatewayclass`; `gcloud container clusters describe "$CLUSTER_NAME" --location="$LOCATION" --format='value(networkConfig.gatewayApiConfig)'` |
 
 ---
 
