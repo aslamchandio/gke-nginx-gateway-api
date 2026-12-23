@@ -18,6 +18,10 @@
 [Scenarios](#-scenario-a-l4-network-load-balancer--nginx) •
 [Troubleshooting](#-troubleshooting)
 
+<br/>
+
+<img src="gatewayapi/p5i.png" alt="Kubernetes Gateway API on GKE: GatewayClasses, Gateways and HTTPRoutes" width="900"/>
+
 </div>
 
 ---
@@ -234,6 +238,19 @@ networkConfig:
 | `ipAllocationPolicy.useIpAliases` | `true` (VPC-native) | `false` / missing: the cluster must be VPC-native (recreate it) |
 | `networkConfig.gatewayApiConfig.channel` | `CHANNEL_STANDARD` | missing or `CHANNEL_DISABLED`: run Step 2 below |
 
+You can also check this in the Cloud Console: open **Kubernetes Engine → Clusters → *your cluster* → Details → Networking**.
+
+<table>
+  <tr>
+    <td align="center"><b>GKE cluster: healthy and up to date</b></td>
+    <td align="center"><b>Cluster details: Gateway API <code>Enabled</code></b></td>
+  </tr>
+  <tr>
+    <td><img src="gatewayapi/p1.png" alt="GKE clusters overview" width="100%"/></td>
+    <td><img src="gatewayapi/p2.png" alt="GKE cluster details showing Gateway API enabled" width="100%"/></td>
+  </tr>
+</table>
+
 ```bash
 # 2. Enable the Gateway API (only if Step 1 showed it isn't enabled)
 gcloud container clusters update "$CLUSTER_NAME" \
@@ -387,6 +404,28 @@ kubectl get gateway mygateway1-global -w
 # 7. Test through the global load balancer
 curl http://$(kubectl get gateway mygateway1-global -o jsonpath='{.status.addresses[0].value}')
 ```
+
+### ✅ Result in the Cloud Console
+
+Open **Kubernetes Engine → Gateways, Services & Ingress**.
+- The **GKE Gateway** (`mygateway1-global`) shows **Healthy** with an external IP.
+- The **NGINX Gateway** (`mygateway1-nginx`) shows **Programmed** with an internal IP only.
+- Both **HTTPRoutes** show **Ok** and are attached to their gateways.
+
+<table>
+  <tr>
+    <td align="center"><b>Gateways: GKE L7 global (external) + NGINX (internal)</b></td>
+  </tr>
+  <tr>
+    <td><img src="gatewayapi/p3.png" alt="GKE console Gateways tab showing mygateway1-global Healthy and mygateway1-nginx Programmed" width="100%"/></td>
+  </tr>
+  <tr>
+    <td align="center"><b>HTTPRoutes: attached to their gateways</b></td>
+  </tr>
+  <tr>
+    <td><img src="gatewayapi/p4.png" alt="GKE console Routes tab showing route-external-global-http and route-nginx-http Ok" width="100%"/></td>
+  </tr>
+</table>
 
 ---
 
