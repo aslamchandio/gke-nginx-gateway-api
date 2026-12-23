@@ -20,7 +20,7 @@
 
 <br/>
 
-<img src="gatewayapi/p5i.png" alt="Kubernetes Gateway API on GKE: GatewayClasses, Gateways and HTTPRoutes" width="900"/>
+<img src="images/p5.png" alt="Kubernetes Gateway API on GKE: GatewayClasses, Gateways and HTTPRoutes" width="900"/>
 
 </div>
 
@@ -246,8 +246,8 @@ You can also check this in the Cloud Console: open **Kubernetes Engine → Clust
     <td align="center"><b>Cluster details: Gateway API <code>Enabled</code></b></td>
   </tr>
   <tr>
-    <td><img src="gatewayapi/p1.png" alt="GKE clusters overview" width="100%"/></td>
-    <td><img src="gatewayapi/p2.png" alt="GKE cluster details showing Gateway API enabled" width="100%"/></td>
+    <td><img src="images/p1.png" alt="GKE clusters overview" width="100%"/></td>
+    <td><img src="images/p2.png" alt="GKE cluster details showing Gateway API enabled" width="100%"/></td>
   </tr>
 </table>
 
@@ -417,13 +417,13 @@ Open **Kubernetes Engine → Gateways, Services & Ingress**.
     <td align="center"><b>Gateways: GKE L7 global (external) + NGINX (internal)</b></td>
   </tr>
   <tr>
-    <td><img src="gatewayapi/p3.png" alt="GKE console Gateways tab showing mygateway1-global Healthy and mygateway1-nginx Programmed" width="100%"/></td>
+    <td><img src="images/p3.png" alt="GKE console Gateways tab showing mygateway1-global Healthy and mygateway1-nginx Programmed" width="100%"/></td>
   </tr>
   <tr>
     <td align="center"><b>HTTPRoutes: attached to their gateways</b></td>
   </tr>
   <tr>
-    <td><img src="gatewayapi/p4.png" alt="GKE console Routes tab showing route-external-global-http and route-nginx-http Ok" width="100%"/></td>
+    <td><img src="images/p4.png" alt="GKE console Routes tab showing route-external-global-http and route-nginx-http Ok" width="100%"/></td>
   </tr>
 </table>
 
