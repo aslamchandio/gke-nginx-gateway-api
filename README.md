@@ -178,16 +178,59 @@ flowchart TB
 | `kubectl` | Configured for the cluster |
 | `helm` | v3.8+ (needed for OCI charts) |
 
+### 🔧 Environment Variables
+
+Set these **once per terminal session**. Every command in this guide uses them, so you can copy
+and paste the commands as they are, with no placeholders to edit.
+
+```bash
+# Find your values
+gcloud config get-value project        # → PROJECT_ID
+gcloud container clusters list         # → NAME and LOCATION columns
+
+# ---- Edit these three to match your environment ----
+export PROJECT_ID="my-gcp-project"
+export CLUSTER_NAME="my-gke-cluster"
+export LOCATION="us-central1"          # region (us-central1) or zone (us-central1-a)
+
+# ---- Pinned NGINX Gateway Fabric Helm chart version ----
+export NGF_VERSION="2.7.2"
+```
+
+| Variable | Description | Example |
+|---|---|---|
+| `PROJECT_ID` | GCP project that hosts the cluster | `my-gcp-project` |
+| `CLUSTER_NAME` | GKE cluster name | `my-gke-cluster` |
+| `LOCATION` | Cluster region or zone | `us-central1` |
+| `NGF_VERSION` | NGINX Gateway Fabric chart version | `2.7.2` |
+| `GW_API_VERSION` | Gateway API version installed by GKE (read from the cluster in [Step 1](#step-1-check-the-gateway-api-version-on-gke)) | `v1.6.0` |
+
+<details>
+<summary><b>🪟 Windows PowerShell equivalent</b></summary>
+
+```powershell
+$env:PROJECT_ID   = "my-gcp-project"
+$env:CLUSTER_NAME = "my-gke-cluster"
+$env:LOCATION     = "us-central1"
+$env:NGF_VERSION  = "2.7.2"
+# In commands, write $env:CLUSTER_NAME instead of "$CLUSTER_NAME"
+```
+
+</details>
+
+### ☸️ Cluster Access
+
 ```bash
 # Enable the Gateway API on an existing cluster (if it isn't enabled yet)
-gcloud container clusters update <CLUSTER_NAME> \
+gcloud container clusters update "$CLUSTER_NAME" \
   --gateway-api=standard \
-  --location=<REGION_OR_ZONE>
+  --location="$LOCATION" \
+  --project="$PROJECT_ID"
 
 # Fetch cluster credentials
-gcloud container clusters get-credentials <CLUSTER_NAME> \
-  --location=<REGION_OR_ZONE> \
-  --project=<PROJECT_ID>
+gcloud container clusters get-credentials "$CLUSTER_NAME" \
+  --location="$LOCATION" \
+  --project="$PROJECT_ID"
 
 # Confirm the GKE-managed GatewayClasses are present
 kubectl get gatewayclass
@@ -203,8 +246,11 @@ GKE installs and manages the Gateway API CRDs. Check which bundle version it ins
 you add any extra CRDs **at the same version**.
 
 ```bash
-kubectl get crd gateways.gateway.networking.k8s.io \
-  -o jsonpath='{.metadata.annotations.gateway\.networking\.k8s\.io/bundle-version}{"\n"}'
+# Read the version from the cluster and store it for Step 2
+export GW_API_VERSION=$(kubectl get crd gateways.gateway.networking.k8s.io \
+  -o jsonpath='{.metadata.annotations.gateway\.networking\.k8s\.io/bundle-version}')
+
+echo "$GW_API_VERSION"
 ```
 
 Expected output (example):
@@ -223,8 +269,11 @@ NGINX Gateway Fabric needs the `GRPCRoute` CRD, and GKE doesn't install it. Appl
 CRD, at the version from Step 1:
 
 ```bash
-# Replace v1.6.0 with the version returned in Step 1
-kubectl apply -f https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/v1.6.0/config/crd/standard/gateway.networking.k8s.io_grpcroutes.yaml
+# Uses $GW_API_VERSION from Step 1, so the CRD always matches what GKE installed
+kubectl apply -f "https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/${GW_API_VERSION}/config/crd/standard/gateway.networking.k8s.io_grpcroutes.yaml"
+
+# Verify
+kubectl get crd grpcroutes.gateway.networking.k8s.io
 ```
 
 ### Step 3: Install NGINX Gateway Fabric
@@ -232,11 +281,20 @@ kubectl apply -f https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/v
 Install NGF with Helm from the official OCI registry, pinned to a specific chart version:
 
 ```bash
+# Optional: confirm that the chart version exists
+helm show chart oci://ghcr.io/nginx/charts/nginx-gateway-fabric --version "$NGF_VERSION"
+
+# Install
 helm install ngf oci://ghcr.io/nginx/charts/nginx-gateway-fabric \
-  --version 2.7.2 \
+  --version "$NGF_VERSION" \
   --create-namespace \
   -n nginx-gateway
 ```
+
+> [!NOTE]
+> To upgrade later, change `NGF_VERSION` and run
+> `helm upgrade ngf oci://ghcr.io/nginx/charts/nginx-gateway-fabric --version "$NGF_VERSION" -n nginx-gateway`.
+> Then update the version badge at the top of this README to match.
 
 ### Step 4: Verify the installation
 
